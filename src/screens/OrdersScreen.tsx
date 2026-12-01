@@ -1,3 +1,4 @@
+
 import React, { useMemo, useState } from 'react';
 import {
   SafeAreaView,
@@ -24,6 +25,11 @@ type Props = {
   onCreateOrder: () => void;
   onSelectOrder: (order: Order) => void;
   onProfile: () => void;
+  onCatalog: () => void;
+  onUpdateOrderStatus: (
+    order: Order,
+    status: OrderStatus,
+  ) => void;
 };
 
 const COLORS = {
@@ -63,6 +69,8 @@ const OrdersScreen = ({
   onCreateOrder,
   onSelectOrder,
   onProfile,
+  onCatalog,
+  onUpdateOrderStatus,
 }: Props) => {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'Todos' | OrderStatus>('Todos');
@@ -177,6 +185,9 @@ const OrdersScreen = ({
           <OrderCard
             order={item}
             onPress={() => onSelectOrder(item)}
+            onUpdateStatus={status =>
+              onUpdateOrderStatus(item, status)
+            }
           />
         )}
         showsVerticalScrollIndicator={false}
@@ -185,7 +196,6 @@ const OrdersScreen = ({
         ItemSeparatorComponent={() => (
           <View style={styles.cardSeparator} />
         )}
-
         ListHeaderComponent={
           <View>
             {/* ENCABEZADO */}
@@ -342,6 +352,31 @@ const OrdersScreen = ({
               <Text style={styles.createArrow}>›</Text>
             </TouchableOpacity>
 
+            {/* CATÁLOGO DE PRODUCTOS */}
+            <TouchableOpacity
+              style={styles.catalogButton}
+              onPress={onCatalog}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="Abrir catálogo de productos"
+            >
+              <View style={styles.catalogIconContainer}>
+                <Text style={styles.catalogIcon}>🌷</Text>
+              </View>
+
+              <View style={styles.createTextContainer}>
+                <Text style={styles.catalogButtonText}>
+                  Catálogo de productos
+                </Text>
+
+                <Text style={styles.catalogButtonSubtitle}>
+                  Explorar productos
+                </Text>
+              </View>
+
+              <Text style={styles.catalogArrow}>›</Text>
+            </TouchableOpacity>
+
             {/* BUSCADOR */}
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>
@@ -470,7 +505,6 @@ const OrdersScreen = ({
             )}
           </View>
         }
-
         ListEmptyComponent={
           <View style={styles.empty}>
             <View style={styles.emptyIconContainer}>
@@ -512,7 +546,6 @@ const OrdersScreen = ({
             )}
           </View>
         }
-
         ListFooterComponent={
           filteredOrders.length > 0 ? (
             <Text style={styles.footer}>
@@ -734,7 +767,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 3,
-    marginBottom: 19,
+    marginBottom: 12,
     elevation: 2,
     shadowColor: COLORS.burgundy,
     shadowOpacity: 0.14,
@@ -776,6 +809,52 @@ const styles = StyleSheet.create({
 
   createArrow: {
     color: COLORS.white,
+    fontSize: 23,
+    fontWeight: '300',
+  },
+
+  catalogButton: {
+    backgroundColor: COLORS.white,
+    borderRadius: 13,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 0,
+    marginBottom: 19,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    elevation: 1,
+  },
+
+  catalogIconContainer: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    backgroundColor: COLORS.pink,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 9,
+  },
+
+  catalogIcon: {
+    fontSize: 18,
+  },
+
+  catalogButtonText: {
+    color: COLORS.burgundy,
+    fontSize: 13,
+    fontWeight: '900',
+  },
+
+  catalogButtonSubtitle: {
+    color: COLORS.secondary,
+    fontSize: 9,
+    marginTop: 2,
+  },
+
+  catalogArrow: {
+    color: COLORS.burgundy,
     fontSize: 23,
     fontWeight: '300',
   },

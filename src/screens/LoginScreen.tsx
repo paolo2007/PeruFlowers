@@ -27,11 +27,21 @@ export default function LoginScreen({ onLogin }: Props) {
   const [loading, setLoading] = useState(false);
 
   const [recovering, setRecovering] = useState(false);
+  const [registering, setRegistering] = useState(false);
+
+  const [fullName, setFullName] = useState('');
+  const [registerEmail, setRegisterEmail] = useState('');
+  const [registerPassword, setRegisterPassword] = useState('');
+  const [registerConfirmPassword, setRegisterConfirmPassword] =
+    useState('');
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
+
   const [recoveryEmail, setRecoveryEmail] = useState('');
   const [recoveryCode, setRecoveryCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
+  // INICIAR SESIÓN
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
       Alert.alert('Campos obligatorios', 'Ingresa tu correo y contraseña.');
@@ -65,6 +75,88 @@ export default function LoginScreen({ onLogin }: Props) {
     }
   };
 
+  // REGISTRAR CUENTA
+  const handleRegister = async () => {
+    const name = fullName.trim();
+    const newEmail = registerEmail.trim().toLowerCase();
+
+    if (
+      !name ||
+      !newEmail ||
+      !registerPassword ||
+      !registerConfirmPassword
+    ) {
+      Alert.alert('Campos obligatorios', 'Completa todos los campos.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+      Alert.alert('Correo inválido', 'Ingresa un correo electrónico válido.');
+      return;
+    }
+
+    if (registerPassword.length < 6) {
+      Alert.alert(
+        'Contraseña inválida',
+        'La contraseña debe tener al menos 6 caracteres.',
+      );
+      return;
+    }
+
+    if (registerPassword !== registerConfirmPassword) {
+      Alert.alert('No coinciden', 'Las contraseñas son diferentes.');
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const existing = await database.execute(
+        'SELECT id FROM account WHERE email = ?',
+        [newEmail],
+      );
+
+      if (existing.rows.length > 0) {
+        Alert.alert(
+          'Correo registrado',
+          'Ya existe una cuenta con ese correo.',
+        );
+        return;
+      }
+
+      await database.execute(
+        'INSERT INTO account (name, email, password) VALUES (?, ?, ?)',
+        [name, newEmail, registerPassword],
+      );
+
+      Alert.alert(
+        '¡Cuenta creada!',
+        'Tu registro fue exitoso. Ya puedes iniciar sesión.',
+        [
+          {
+            text: 'Aceptar',
+            onPress: () => {
+              setEmail(newEmail);
+              setPassword('');
+              setFullName('');
+              setRegisterEmail('');
+              setRegisterPassword('');
+              setRegisterConfirmPassword('');
+              setShowRegisterPassword(false);
+              setRegistering(false);
+            },
+          },
+        ],
+      );
+    } catch (error) {
+      console.error('Error al registrar:', error);
+      Alert.alert('Error', 'No se pudo crear la cuenta.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // RECUPERAR CONTRASEÑA
   const handleRecovery = async () => {
     if (!recoveryEmail.trim() || !recoveryCode.trim()) {
       Alert.alert(
@@ -98,9 +190,11 @@ export default function LoginScreen({ onLogin }: Props) {
     try {
       setLoading(true);
 
+      const normalizedEmail = recoveryEmail.trim().toLowerCase();
+
       const result = await database.execute(
         'SELECT id FROM account WHERE email = ?',
-        [recoveryEmail.trim().toLowerCase()],
+        [normalizedEmail],
       );
 
       if (result.rows.length === 0) {
@@ -113,7 +207,7 @@ export default function LoginScreen({ onLogin }: Props) {
 
       await database.execute(
         'UPDATE account SET password = ? WHERE email = ?',
-        [newPassword, recoveryEmail.trim().toLowerCase()],
+        [newPassword, normalizedEmail],
       );
 
       Alert.alert(
@@ -123,7 +217,7 @@ export default function LoginScreen({ onLogin }: Props) {
           {
             text: 'Aceptar',
             onPress: () => {
-              setEmail(recoveryEmail.trim().toLowerCase());
+              setEmail(normalizedEmail);
               setPassword('');
               setRecoveryEmail('');
               setRecoveryCode('');
@@ -156,16 +250,23 @@ export default function LoginScreen({ onLogin }: Props) {
           <Text style={styles.brand}>PERUFLOWERS</Text>
 
           <Text style={styles.title}>
-            {recovering ? 'Recupera tu acceso' : 'Bienvenido'}
+            {recovering
+              ? 'Recupera tu acceso'
+              : registering
+                ? 'Crear cuenta'
+                : 'Bienvenido'}
           </Text>
 
           <Text style={styles.subtitle}>
             {recovering
               ? 'Restablece tu contraseña para volver a gestionar tus pedidos.'
-              : 'Gestiona tus pedidos de flores en un solo lugar.'}
+              : registering
+                ? 'Regístrate para comenzar a gestionar tus pedidos.'
+                : 'Gestiona tus pedidos de flores en un solo lugar.'}
           </Text>
 
-          {!recovering ? (
+          {/* INICIO DE SESIÓN */}
+          {!recovering && !registering ? (
             <>
               <Text style={styles.label}>Correo electrónico</Text>
 
@@ -207,6 +308,7 @@ export default function LoginScreen({ onLogin }: Props) {
                 style={styles.forgotButton}
                 onPress={() => {
                   setRecoveryEmail(email);
+                  setRegistering(false);
                   setRecovering(true);
                 }}
               >
@@ -225,8 +327,133 @@ export default function LoginScreen({ onLogin }: Props) {
                   {loading ? 'Verificando...' : 'Ingresar'}
                 </Text>
               </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.backRecovery}
+                onPress={() => {
+                  setRegistering(true);
+                  setFullName('');
+                  setRegisterEmail(email);
+                  setRegisterPassword('');
+                  setRegisterConfirmPassword('');
+                  setShowRegisterPassword(false);
+                }}
+              >
+                <Text style={styles.forgotText}>
+                  ¿No tienes cuenta? Regístrate
+                </Text>
+              </TouchableOpacity>
+            </>
+          ) : registering ? (
+            /* REGISTRO MEJORADO */
+            <>
+              <View style={styles.registerHeader}>
+                <Text style={styles.registerBadge}>NUEVO USUARIO</Text>
+                <Text style={styles.registerDescription}>
+                  Crea tu cuenta y comienza a gestionar tus pedidos fácilmente.
+                </Text>
+              </View>
+
+              <Text style={styles.label}>Nombre completo</Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="Ej. María Fernández"
+                placeholderTextColor="#A18A92"
+                value={fullName}
+                onChangeText={setFullName}
+                autoCapitalize="words"
+              />
+
+              <Text style={styles.label}>Correo electrónico</Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="ejemplo@correo.com"
+                placeholderTextColor="#A18A92"
+                value={registerEmail}
+                onChangeText={setRegisterEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+
+              <Text style={styles.label}>Contraseña</Text>
+
+              <View style={styles.passwordContainer}>
+                <TextInput
+                  style={styles.passwordInput}
+                  placeholder="Crea una contraseña"
+                  placeholderTextColor="#A18A92"
+                  value={registerPassword}
+                  onChangeText={setRegisterPassword}
+                  secureTextEntry={!showRegisterPassword}
+                  autoCapitalize="none"
+                />
+
+                <TouchableOpacity
+                  onPress={() =>
+                    setShowRegisterPassword(!showRegisterPassword)
+                  }
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.showPassword}>
+                    {showRegisterPassword ? 'Ocultar' : 'Ver'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+
+              <Text style={styles.label}>Confirmar contraseña</Text>
+
+              <View style={styles.passwordContainer}>
+                <TextInput
+                  style={styles.passwordInput}
+                  placeholder="Repite tu contraseña"
+                  placeholderTextColor="#A18A92"
+                  value={registerConfirmPassword}
+                  onChangeText={setRegisterConfirmPassword}
+                  secureTextEntry={!showRegisterPassword}
+                  autoCapitalize="none"
+                />
+
+                <TouchableOpacity
+                  onPress={() =>
+                    setShowRegisterPassword(!showRegisterPassword)
+                  }
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.showPassword}>
+                    {showRegisterPassword ? 'Ocultar' : 'Ver'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              <TouchableOpacity
+                style={[styles.button, loading && styles.buttonDisabled]}
+                onPress={handleRegister}
+                disabled={loading}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.buttonText}>
+                  {loading ? 'Creando cuenta...' : 'Crear mi cuenta'}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.backRecovery}
+                onPress={() => {
+                  setRegistering(false);
+                  setShowRegisterPassword(false);
+                }}
+              >
+                <Text style={styles.forgotText}>
+                  ¿Ya tienes una cuenta? Inicia sesión
+                </Text>
+              </TouchableOpacity>
             </>
           ) : (
+            /* RECUPERACIÓN */
             <>
               <View style={styles.recoveryHeader}>
                 <Text style={styles.recoveryIcon}>🔐</Text>
@@ -296,7 +523,13 @@ export default function LoginScreen({ onLogin }: Props) {
 
               <TouchableOpacity
                 style={styles.backRecovery}
-                onPress={() => setRecovering(false)}
+                onPress={() => {
+                  setRecovering(false);
+                  setRecoveryEmail('');
+                  setRecoveryCode('');
+                  setNewPassword('');
+                  setConfirmPassword('');
+                }}
               >
                 <Text style={styles.forgotText}>
                   ← Volver al inicio de sesión
@@ -345,22 +578,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.07,
     shadowRadius: 12,
-  },
-  logo: {
-    width: 72,
-    height: 72,
-    borderRadius: 23,
-    backgroundColor: '#813B55',
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
-    marginBottom: 14,
-  },
-  logoText: {
-    color: '#FFFFFF',
-    fontSize: 25,
-    fontWeight: '800',
-    letterSpacing: 1,
   },
   brand: {
     color: '#813B55',
@@ -455,6 +672,35 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '800',
     letterSpacing: 0.3,
+  },
+  registerHeader: {
+    backgroundColor: '#FFF3F5',
+    borderRadius: 15,
+    padding: 16,
+    marginBottom: 23,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#F0E5E2',
+  },
+  registerBadge: {
+    color: '#813B55',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 2,
+    marginBottom: 8,
+  },
+  registerDescription: {
+    color: '#927D84',
+    fontSize: 13,
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+  passwordHint: {
+    color: '#A18A92',
+    fontSize: 11,
+    marginTop: -13,
+    marginBottom: 17,
+    marginLeft: 3,
   },
   recoveryHeader: {
     backgroundColor: '#FFF3F5',

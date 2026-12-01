@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   SafeAreaView,
   ScrollView,
@@ -8,9 +8,14 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Image,
+  Linking,
+  Alert,
 } from 'react-native';
 
 import type { Order } from '../types/Order';
+import type { Product } from '../services/productService';
+import { getProducts } from '../services/productService';
 import StatusBadge from '../components/StatusBadge';
 
 type Props = {
@@ -54,24 +59,79 @@ const OrderDetailScreen = ({
 }: Props) => {
   const total = order.quantity * order.unitPrice;
   const priority = order.priority ?? 'Media';
+  const openGoogleMaps = async () => {
+    const location = order.deliveryLocation?.trim();
+
+    if (!location) {
+      Alert.alert(
+        'Ubicación no disponible',
+        'Este pedido todavía no tiene una ubicación de entrega registrada.',
+      );
+      return;
+    }
+
+    const isValidGoogleMapsLink =
+      /^https?:\/\/(?:(?:www\.)?google\.[a-z.]+\/maps(?:[/?#]|$)|maps\.app\.goo\.gl\/|goo\.gl\/maps(?:[/?#]|$)|maps\.google\.com(?:[/?#]|$))/i.test(
+        location,
+      );
+
+    if (!isValidGoogleMapsLink) {
+      Alert.alert(
+        'Enlace no válido',
+        'El enlace registrado no corresponde a una ubicación válida de Google Maps.',
+      );
+      return;
+    }
+
+    try {
+      await Linking.openURL(location);
+    } catch {
+      Alert.alert(
+        'Error',
+        'No se pudo abrir la ubicación en Google Maps.',
+      );
+    }
+  };
 
   const flowerIcon = FLOWERS[order.flowerProduct] ?? '🌸';
+
+  const [productImage, setProductImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadProductImage = async () => {
+      try {
+        const products: Product[] = await getProducts();
+
+        const product = products.find(
+          item =>
+            item.title.trim().toLowerCase() ===
+            order.flowerProduct.trim().toLowerCase(),
+        );
+
+        setProductImage(product?.thumbnail ?? null);
+      } catch (error) {
+        console.log('Error al cargar imagen del pedido:', error);
+      }
+    };
+
+    loadProductImage();
+  }, [order.flowerProduct]);
 
   const priorityStyles =
     priority === 'Alta'
       ? {
-          color: COLORS.high,
-          backgroundColor: COLORS.highBg,
-        }
+        color: COLORS.high,
+        backgroundColor: COLORS.highBg,
+      }
       : priority === 'Media'
         ? {
-            color: COLORS.medium,
-            backgroundColor: COLORS.mediumBg,
-          }
+          color: COLORS.medium,
+          backgroundColor: COLORS.mediumBg,
+        }
         : {
-            color: COLORS.low,
-            backgroundColor: COLORS.lowBg,
-          };
+          color: COLORS.low,
+          backgroundColor: COLORS.lowBg,
+        };
 
   const formatDate = (value?: string) => {
     if (!value) return 'Fecha no disponible';
@@ -162,9 +222,17 @@ const OrderDetailScreen = ({
         <View style={styles.productCard}>
           <View style={styles.productHeader}>
             <View style={styles.flowerContainer}>
-              <Text style={styles.flowerIcon}>
-                {flowerIcon}
-              </Text>
+              {productImage ? (
+                <Image
+                  source={{ uri: productImage }}
+                  style={styles.flowerImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <Text style={styles.flowerIcon}>
+                  {flowerIcon}
+                </Text>
+              )}
             </View>
 
             <View style={styles.productInfo}>
@@ -180,6 +248,39 @@ const OrderDetailScreen = ({
                 {order.quantity} unidad(es)
               </Text>
             </View>
+          </View>
+
+          {/* FECHA Y HORA DE ENTREGA */}
+          <View style={[styles.card, { marginTop: 16 }]}>
+            <View style={styles.sectionHeader}>
+              <View style={styles.sectionIcon}>
+                <Text style={styles.sectionEmoji}>🚚</Text>
+              </View>
+
+              <View>
+                <Text style={styles.sectionTitle}>
+                  Programación de entrega
+                </Text>
+
+                <Text style={styles.sectionSubtitle}>
+                  Fecha y horario acordados con el cliente
+                </Text>
+              </View>
+            </View>
+
+            <InfoItem
+              label="Fecha de entrega"
+              value={order.deliveryDate || 'Sin programar'}
+              icon="📅"
+            />
+
+            <View style={styles.infoDivider} />
+
+            <InfoItem
+              label="Hora de entrega"
+              value={order.deliveryTime || 'Sin programar'}
+              icon="🕒"
+            />
           </View>
 
           <View style={styles.divider} />
@@ -307,6 +408,18 @@ const OrderDetailScreen = ({
           <View style={styles.infoDivider} />
 
           <InfoItem
+            label="Ubicación de entrega"
+            value={
+              order.deliveryLocation?.trim()
+                ? 'Ubicación registrada'
+                : 'Sin ubicación registrada'
+            }
+            icon="📍"
+          />
+
+          <View style={styles.infoDivider} />
+
+          <InfoItem
             label="Notas adicionales"
             value={order.notes?.trim() || 'Sin notas adicionales'}
             icon="📝"
@@ -376,19 +489,19 @@ const OrderDetailScreen = ({
           </Text>
 
           <TouchableOpacity
-            style={styles.editButton}
-            onPress={onEdit}
+            style={styles.mapsButton}
+            onPress={openGoogleMaps}
             activeOpacity={0.85}
             accessibilityRole="button"
-            accessibilityLabel="Editar pedido"
+            accessibilityLabel="Abrir ubicación de entrega en Google Maps"
           >
-            <Text style={styles.editIcon}>✎</Text>
+            <Text style={styles.mapsIcon}>📍</Text>
 
-            <Text style={styles.editButtonText}>
-              Editar pedido
+            <Text style={styles.mapsButtonText}>
+              Abrir en Google Maps
             </Text>
 
-            <Text style={styles.buttonArrow}>›</Text>
+            <Text style={styles.mapsArrow}>›</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -556,10 +669,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
+    overflow: 'hidden',
   },
 
   flowerIcon: {
     fontSize: 35,
+  },
+
+  flowerImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 20,
   },
 
   productInfo: {
@@ -879,6 +999,33 @@ const styles = StyleSheet.create({
     color: COLORS.secondary,
     fontSize: 11,
     marginBottom: 15,
+  },
+  mapsButton: {
+    backgroundColor: COLORS.softPink,
+    borderColor: COLORS.border,
+    borderWidth: 1,
+    borderRadius: 15,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 11,
+  },
+
+  mapsIcon: {
+    fontSize: 19,
+    marginRight: 12,
+  },
+
+  mapsButtonText: {
+    color: COLORS.burgundy,
+    fontSize: 14,
+    fontWeight: '900',
+    flex: 1,
+  },
+
+  mapsArrow: {
+    color: COLORS.burgundy,
+    fontSize: 24,
   },
 
   editButton: {

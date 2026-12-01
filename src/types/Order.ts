@@ -15,6 +15,9 @@ export type Order = {
   unitPrice: number;
   status: OrderStatus;
   priority: OrderPriority;
+  deliveryDate: string;
+  deliveryTime: string;
+  deliveryLocation?: string;
   notes?: string;
   createdAt: string;
   updatedAt: string;

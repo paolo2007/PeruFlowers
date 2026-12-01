@@ -11,7 +11,7 @@ import {
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import type { Order } from './src/types/Order';
+import type { Order, OrderStatus } from './src/types/Order';
 import { database, initializeDatabase } from './src/services/database';
 
 import { OrderProvider, useOrders } from './src/context/OrderContext';
@@ -21,6 +21,7 @@ import OrdersScreen from './src/screens/OrdersScreen';
 import OrderFormScreen from './src/screens/OrderFormScreen';
 import OrderDetailScreen from './src/screens/OrderDetailScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import CatalogScreen from './src/screens/CatalogScreen';
 
 type RootStackParamList = {
   Login: undefined;
@@ -28,6 +29,7 @@ type RootStackParamList = {
   OrderForm: { order?: Order } | undefined;
   OrderDetail: { order: Order };
   Profile: undefined;
+  Catalog: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -125,11 +127,12 @@ function AppNavigator() {
     });
   };
 
+
   // GUARDAR O ACTUALIZAR PEDIDO
   const saveOrder = async (order: Order): Promise<void> => {
     try {
       await database.execute(
-        `INSERT OR REPLACE INTO orders (
+        `INSERT OR REPLACE INTO orders(
           id,
           customerName,
           phone,
@@ -138,10 +141,13 @@ function AppNavigator() {
           unitPrice,
           status,
           priority,
+          deliveryDate,
+          deliveryTime,
+          deliveryLocation,
           notes,
           createdAt,
           updatedAt
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           order.id,
           order.customerName,
@@ -151,6 +157,9 @@ function AppNavigator() {
           order.unitPrice,
           order.status,
           order.priority,
+          order.deliveryDate,
+          order.deliveryTime,
+          order.deliveryLocation ?? null,
           order.notes ?? null,
           order.createdAt,
           order.updatedAt,
@@ -170,6 +179,43 @@ function AppNavigator() {
     }
   };
 
+  // ACTUALIZAR ESTADO DEL PEDIDO
+  const handleUpdateOrderStatus = async (
+    order: Order,
+    status: OrderStatus,
+  ): Promise<void> => {
+    try {
+      const updatedOrder: Order = {
+        ...order,
+        status,
+        updatedAt: new Date().toISOString(),
+      };
+
+      await database.execute(
+        `UPDATE orders
+         SET status = ?, updatedAt = ?
+         WHERE id = ?`,
+        [
+          updatedOrder.status,
+          updatedOrder.updatedAt,
+          updatedOrder.id,
+        ],
+      );
+
+      updateOrder(updatedOrder);
+
+    } catch (error) {
+      console.error('Error al actualizar estado:', error);
+
+      Alert.alert(
+        'Error',
+        'No se pudo actualizar el estado del pedido.',
+      );
+
+      throw error;
+    }
+  };
+
   // ELIMINAR PEDIDO
   const handleDeleteOrder = async (id: string): Promise<void> => {
     try {
@@ -181,7 +227,12 @@ function AppNavigator() {
       deleteOrder(id);
     } catch (error) {
       console.error('Error al eliminar pedido:', error);
-      Alert.alert('Error', 'No se pudo eliminar el pedido.');
+
+      Alert.alert(
+        'Error',
+        'No se pudo eliminar el pedido.',
+      );
+
       throw error;
     }
   };
@@ -242,6 +293,10 @@ function AppNavigator() {
                   onProfile={() =>
                     navigation.navigate('Profile')
                   }
+                  onCatalog={() =>
+                    navigation.navigate('Catalog')
+                  }
+                  onUpdateOrderStatus={handleUpdateOrderStatus}
                 />
               )}
             </Stack.Screen>
@@ -314,6 +369,15 @@ function AppNavigator() {
                     setUser(null);
                   }}
                   onUpdateCredentials={handleUpdateCredentials}
+                />
+              )}
+            </Stack.Screen>
+
+            {/* CATÁLOGO REST */}
+            <Stack.Screen name="Catalog">
+              {({ navigation }) => (
+                <CatalogScreen
+                  onBack={() => navigation.goBack()}
                 />
               )}
             </Stack.Screen>
