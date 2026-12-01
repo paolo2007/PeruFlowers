@@ -7,7 +7,7 @@
       "description": "Elegante ramo de doce rosas rojas, ideal para expresar amor y cariño.",
       "category": "Rosas",
       "price": 59.90,
-      "thumbnail": "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=500"
+      "thumbnail": "https://floreriasb.com.pe/wp-content/uploads/2022/11/ramo12rosas-rojas2.jpg"
     },
     {
       "id": 2,
@@ -15,7 +15,7 @@
       "description": "Hermoso ramo de girasoles para regalar alegría y energía.",
       "category": "Girasoles",
       "price": 45,
-      "thumbnail": "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=500"
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRu9Z8w5bi2dqn8JdWIuS8hP3B6SfNFSci4viTWTx0gHw&s=10"
     },
     {
       "id": 3,
@@ -23,7 +23,7 @@
       "description": "Delicado ramo de tulipanes de colores para ocasiones especiales.",
       "category": "Tulipanes",
       "price": 65,
-      "thumbnail": "https://images.unsplash.com/photo-1520763185298-1b434c919102?w=500"
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTS5oYBjkXJkacQpLLBmi-VOvi3Uq6VZblMnN-BCrxkg&s=10"
     },
     {
       "id": 4,
@@ -31,7 +31,7 @@
       "description": "Combinación de flores frescas presentada en un elegante arreglo.",
       "category": "Arreglos florales",
       "price": 89.90,
-      "thumbnail": "https://images.unsplash.com/photo-1525310072745-f49212b5ac6d?w=500"
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXLKXwVVwvVNBPrp3ccjpPCE6WdVtfXu8jdxQ_xw1pFA&s=10"
     },
     {
       "id": 5,
@@ -39,7 +39,7 @@
       "description": "Rosas rosadas ideales para cumpleaños, aniversarios y celebraciones.",
       "category": "Rosas",
       "price": 55,
-      "thumbnail": "https://images.unsplash.com/photo-1548094967-e25a127d1d3f?w=500"
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0VVsJAqOeNhvKqm8UWU8zl6GAN1ZOnX6sgQDgWSIcYg&s=10"
     },
     {
       "id": 6,
@@ -47,7 +47,7 @@
       "description": "Orquídea ideal para decorar ambientes y sorprender con un regalo especial.",
       "category": "Orquídeas",
       "price": 75,
-      "thumbnail": "https://images.unsplash.com/photo-1566944990162-1f5f8a5d5a9a?w=500"
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1CRyYJTo5G1sm54O_kzDdcaV49Ye7tMfAXD3yIJGPUg&s=10"
     },
     {
       "id": 7,
@@ -55,7 +55,7 @@
       "description": "Colorido ramo con una selección de flores para cualquier ocasión.",
       "category": "Ramos",
       "price": 69.90,
-      "thumbnail": "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=500"
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhHpHctARTw-UMYGpIAfADjgLl7NcLdZhzDleq5dKwAQ&s=10"
     },
     {
       "id": 8,
@@ -63,7 +63,7 @@
       "description": "Presentación floral especial en caja decorativa para regalar.",
       "category": "Regalos",
       "price": 99.90,
-      "thumbnail": "https://images.unsplash.com/photo-1487530811176-3780de880c2d?w=500"
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmmNkUVsMwh2yZmI42Fkg_LhbFgGc21sh5xK9EyhdJRQ&s=10"
     }
   ]
 }
