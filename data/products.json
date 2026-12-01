@@ -1,0 +1,69 @@
+
+{
+  "products": [
+    {
+      "id": 1,
+      "title": "Ramo de 12 rosas rojas",
+      "description": "Elegante ramo de doce rosas rojas, ideal para expresar amor y cariño.",
+      "category": "Rosas",
+      "price": 59.90,
+      "thumbnail": "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=500"
+    },
+    {
+      "id": 2,
+      "title": "Ramo de girasoles",
+      "description": "Hermoso ramo de girasoles para regalar alegría y energía.",
+      "category": "Girasoles",
+      "price": 45,
+      "thumbnail": "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=500"
+    },
+    {
+      "id": 3,
+      "title": "Ramo de tulipanes",
+      "description": "Delicado ramo de tulipanes de colores para ocasiones especiales.",
+      "category": "Tulipanes",
+      "price": 65,
+      "thumbnail": "https://images.unsplash.com/photo-1520763185298-1b434c919102?w=500"
+    },
+    {
+      "id": 4,
+      "title": "Arreglo floral especial",
+      "description": "Combinación de flores frescas presentada en un elegante arreglo.",
+      "category": "Arreglos florales",
+      "price": 89.90,
+      "thumbnail": "https://images.unsplash.com/photo-1525310072745-f49212b5ac6d?w=500"
+    },
+    {
+      "id": 5,
+      "title": "Ramo de rosas rosadas",
+      "description": "Rosas rosadas ideales para cumpleaños, aniversarios y celebraciones.",
+      "category": "Rosas",
+      "price": 55,
+      "thumbnail": "https://images.unsplash.com/photo-1548094967-e25a127d1d3f?w=500"
+    },
+    {
+      "id": 6,
+      "title": "Orquídea decorativa",
+      "description": "Orquídea ideal para decorar ambientes y sorprender con un regalo especial.",
+      "category": "Orquídeas",
+      "price": 75,
+      "thumbnail": "https://images.unsplash.com/photo-1566944990162-1f5f8a5d5a9a?w=500"
+    },
+    {
+      "id": 7,
+      "title": "Ramo de flores mixtas",
+      "description": "Colorido ramo con una selección de flores para cualquier ocasión.",
+      "category": "Ramos",
+      "price": 69.90,
+      "thumbnail": "https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=500"
+    },
+    {
+      "id": 8,
+      "title": "Caja floral de regalo",
+      "description": "Presentación floral especial en caja decorativa para regalar.",
+      "category": "Regalos",
+      "price": 99.90,
+      "thumbnail": "https://images.unsplash.com/photo-1487530811176-3780de880c2d?w=500"
+    }
+  ]
+}
